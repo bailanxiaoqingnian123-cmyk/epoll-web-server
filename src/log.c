@@ -43,7 +43,8 @@ void log_write(log_level_t level, const char *fmt, ...) {
     char line[LOG_MAX_LINE];
     va_list args;
     va_start(args, fmt);
-    int len = vsnprintf(line, sizeof(line), fmt, args);
+    //int len = vsnprintf(line, sizeof(line), fmt, args);
+    vsnprintf(line, sizeof(line), fmt, args);
     va_end(args);
 
     pthread_mutex_lock(&g_log_mutex);

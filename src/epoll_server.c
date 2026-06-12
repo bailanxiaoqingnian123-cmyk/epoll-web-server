@@ -16,7 +16,8 @@
 
 static threadpool_t *g_pool = NULL;
 static char g_www_root[256] = {0};
-static char g_buf[BUF_SIZE];
+//static char g_buf[BUF_SIZE];
+static volatile int g_running = 1;
 
 static void set_nonblocking(int fd) {
     int flags = fcntl(fd, F_GETFL, 0);
@@ -235,7 +236,7 @@ int epoll_run(server_ctx_t *ctx) {
     struct epoll_event events[MAX_EVENTS];
 
     LOGI("Server is running. Press Ctrl+C to stop.");
-    while (1) {
+    while (g_running) {
         int nfds = epoll_wait(ctx->epoll_fd, events, MAX_EVENTS, -1);
         if (nfds < 0) {
             if (errno == EINTR) continue;
