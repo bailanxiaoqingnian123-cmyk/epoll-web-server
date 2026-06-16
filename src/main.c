@@ -117,6 +117,10 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    printf("[server] listening on 0.0.0.0:%d  www_root=%s  threads=%d\n",
+           port, www_root, pthread_num);
+    fflush(stdout);
+
     /* 主循环：server_run 会阻塞，直到 g_running 被信号处理器置 0 */
     server_run();
 
