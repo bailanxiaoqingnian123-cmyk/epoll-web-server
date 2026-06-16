@@ -336,7 +336,8 @@ static void handle_client(void *arg)
     /* 第 7 步：发送响应
      * write 可能只发送了部分数据（如网络 buffer 满），这里不严格处理。
      * 关闭连接后 TCP 会重置未发完的数据，对简单静态文件服务器影响不大。 */
-    (void)write(client_fd, resp_buf, resp_len);
+    ssize_t sent = write(client_fd, resp_buf, resp_len);
+    (void)sent;
     free(body);  /* 释放文件内容的 malloc 内存 */
 
     /* 第 8 步：关闭客户端连接

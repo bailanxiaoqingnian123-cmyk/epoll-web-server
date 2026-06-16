@@ -21,10 +21,12 @@
 #include "http_parser.h"
 
 /* 运行标志。
- * main.c 中定义，server.c 中 extern 引用。
- * volatile：防止编译器把它优化成寄存器变量，保证多线程/信号场景可见。
- * static：仅本编译单元（main.c）可见，防止与其它文件冲突。 */
-static volatile int g_running = 1;
+ * server.c 中 extern 引用，主事件循环通过此标志感知退出信号。
+ * volatile：防止编译器将其优化为寄存器变量，保证信号处理器对其写入在主循环中可见。
+ *
+ * 注意：不能设为 static —— static 使其仅在 main.c 编译单元内可见，
+ *       server.c 的 extern 声明无法链接到它。 */
+volatile int g_running = 1;
 
 /* 信号处理器
  *
