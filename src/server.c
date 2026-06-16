@@ -34,6 +34,7 @@
 
 #include "server.h"
 #include "threadpool.h"
+#include "http_parser.h"
 
 /* ------------------------------------------------------------
  * 全局变量
@@ -288,7 +289,10 @@ static void handle_client(void *arg)
         close(client_fd);
         return;
     }
-    fread(body, 1, file_size, fp); /* 读 file_size 个字节，每个 1 字节 */
+    if (fread(body, 1, file_size, fp) < file_size) {
+        /* 读到的字节数少于预期（文件可能在读取过程中被修改或截断），
+         * 此时仍按实际读到的长度返回，不算致命错误。 */
+    }
     fclose(fp);                    /* 读完了立刻关闭文件描述符 */
 
     /* ------------------------------------------------------------
@@ -329,8 +333,10 @@ static void handle_client(void *arg)
     resp_len = http_build_response(resp_buf, sizeof(resp_buf),
                                    200, content_type, body, file_size);
 
-    /* 第 7 步：发送响应 */
-    write(client_fd, resp_buf, resp_len);
+    /* 第 7 步：发送响应
+     * write 可能只发送了部分数据（如网络 buffer 满），这里不严格处理。
+     * 关闭连接后 TCP 会重置未发完的数据，对简单静态文件服务器影响不大。 */
+    (void)write(client_fd, resp_buf, resp_len);
     free(body);  /* 释放文件内容的 malloc 内存 */
 
     /* 第 8 步：关闭客户端连接

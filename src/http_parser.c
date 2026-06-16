@@ -46,7 +46,7 @@
 int http_parse_request_line(const char *raw, http_request_t *req)
 {
     int i = 0, j = 0;
-    char *p = raw;
+    const char *p = raw;
 
     /* 参数校验 */
     if (raw == NULL || req == NULL) {
